@@ -1,1 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>DwaHome: furniture market Ghana</title>
+<meta name="claude:search" content="A prototype classifieds marketplace for furniture in Ghana. Visitors search and filter listings by category and town, and try posting an ad with a photo. Green and gold design.">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,700&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light;--bg:#f3f6f2;--card:#fff;--ink:#17261e;--mute:#57685e;--line:#cfdad2;--green:#0f5c3f;--gold:#f2b632}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#101a15;--card:#18251e;--ink:#e8f0ea;--mute:#a3b5a9;--line:#2e4237}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#101a15;--card:#18251e;--ink:#e8f0ea;--mute:#a3b5a9;--line:#2e4237}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Bricolage Grotesque",system-ui,sans-serif}
+header{background:var(--green);color:#fff;padding:20px max(16px,calc(50% - 480px)) 28px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+h1{font-size:clamp(2rem,7vw,3.4rem);line-height:1.05;margin:28px 0 16px;max-width:16ch}
+input,select,textarea,button{font:inherit;padding:11px 12px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);max-width:100%}
+button{cursor:pointer}.gold{background:var(--gold);color:#17261e;border:0;font-weight:700}
+.search{display:flex;gap:8px;flex-wrap:wrap}.search input{flex:1 1 220px}
+main{max-width:992px;margin:auto;padding:20px 16px}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+nav button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px}
+article{background:var(--card);border:1px solid var(--line);border-radius:8px;overflow:hidden;display:flex;flex-direction:column}
+.pic{aspect-ratio:4/3;display:grid;place-items:center;background:var(--line);color:var(--mute);width:100%;object-fit:cover}
+article div.b{padding:12px;display:flex;flex-direction:column;gap:4px;flex:1}
+h3{margin:0;font-size:1.05rem}.price{font-size:1.35rem;font-weight:700}small{color:var(--mute)}
+article a,article button{margin-top:auto;text-align:center}
+a.gold{padding:11px;border-radius:6px;text-decoration:none}
+dialog{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:10px;width:min(440px,94vw)}
+dialog form{display:grid;gap:10px}dialog::backdrop{background:#0008}
+</style>
+</head>
+<body>
+<header>
+<div class="top"><strong>Aura Glow Ventures</strong><button class="gold" id="sell">Sell furniture</button></div>
+<h1>Furniture for your home, from sellers across Ghana</h1>
+<div class="search"><input id="q" type="search" placeholder="Search sofa, bed, wardrobe" aria-label="Search"><select id="town" aria-label="Town"></select></div>
+</header>
+<main>
+<nav id="cats" aria-label="Categories"></nav>
+<p id="status" role="status"></p>
+<div id="list"></div>
+<p><small>Demo: listings marked “Sample” are made up. Ads you post stay on this device only.</small></p>
+</main>
+<dialog id="dlg">
+<form id="f">
+<h3>Post your furniture</h3>
+<input name="title" required placeholder="Item name" aria-label="Item name">
+<select name="cat" aria-label="Category"></select>
+<select name="town" aria-label="Town"></select>
+<input name="price" type="number" min="1" required placeholder="Price in GH₵" aria-label="Price in cedis">
+<input name="phone" type="tel" required pattern="0[0-9]{9}" placeholder="WhatsApp number, e.g. 0XXXXXXXXX" aria-label="WhatsApp number">
+<label>Photo <input name="photo" type="file" accept="image/*"></label>
+<button class="gold">Post ad</button>
+<button type="button" id="close">Cancel</button>
+</form>
+</dialog>
+<script>
+const C=["Sofas","Beds","Tables","Chairs","Wardrobes","Office","Decor"],T=["Accra","Kumasi","Takoradi","Tamale","Cape Coast"];
+const S=[["3-seater fabric sofa",0,1,2800],["Queen bed frame, hardwood",1,0,2200],["6-seat dining table",2,1,3500],["Set of 4 dining chairs",3,2,900],["3-door wardrobe",4,0,1900],["Office desk with drawers",5,3,750],["Standing mirror",6,4,350]].map(a=>({title:a[0],cat:C[a[1]],town:T[a[2]],price:a[3],sample:true}));
+let mine=[],cat="All";
+try{mine=JSON.parse(localStorage.getItem("ads"))||[]}catch(e){}
+const $=s=>document.querySelector(s),f=$("#f");
+const el=(t,p={})=>Object.assign(document.createElement(t),p);
+const fill=(s,a)=>a.forEach(x=>s.append(new Option(x)));
+fill($("#town"),["All Ghana",...T]);fill(f.cat,C);fill(f.town,T);
+["All",...C].forEach(c=>{const b=el("button",{textContent:c,onclick:()=>{cat=c;draw()}});$("#cats").append(b)});
+function draw(){
+document.querySelectorAll("#cats button").forEach(b=>b.setAttribute("aria-pressed",b.textContent===cat));
+const q=$("#q").value.toLowerCase(),t=$("#town").value;
+const r=[...mine,...S].filter(a=>(cat==="All"||a.cat===cat)&&(t==="All Ghana"||a.town===t)&&a.title.toLowerCase().includes(q));
+$("#status").textContent=r.length?r.length+(r.length===1?" item":" items"):"No items found. Try another town or category, or post the first one.";
+$("#list").replaceChildren(...r.map(a=>{
+const card=el("article"),b=el("div",{className:"b"});
+card.append(a.img?el("img",{className:"pic",src:a.img,alt:a.title}):el("div",{className:"pic",textContent:a.cat}),b);
+b.append(el("span",{className:"price",textContent:"GH₵ "+Number(a.price).toLocaleString()}),el("h3",{textContent:a.title}),el("small",{textContent:a.town+(a.sample?", Sample":", Your ad")}));
+if(a.sample)b.append(el("button",{textContent:"Chat seller",onclick:e=>e.target.textContent="Sample ad, no seller"}));
+else b.append(el("a",{className:"gold",textContent:"Chat on WhatsApp",target:"_blank",rel:"noopener",href:"https://wa.me/233"+a.phone.slice(1)+"?text="+encodeURIComponent("Is this still available? "+a.title)}));
+return card}))}
+const shrink=file=>new Promise(done=>{if(!file)return done("");const i=new Image,u=URL.createObjectURL(file);
+i.onload=()=>{const k=Math.min(1,600/i.width),c=el("canvas",{width:i.width*k,height:i.height*k});c.getContext("2d").drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(u);done(c.toDataURL("image/jpeg",.7))};
+i.onerror=()=>done("");i.src=u});
+f.onsubmit=async e=>{e.preventDefault();const d=Object.fromEntries(new FormData(f));d.img=await shrink(f.photo.files[0]);delete d.photo;mine.unshift(d);
+try{localStorage.setItem("ads",JSON.stringify(mine))}catch(x){}
+f.reset();$("#dlg").close();cat="All";$("#q").value="";$("#town").value="All Ghana";draw()};
+$("#sell").onclick=()=>$("#dlg").showModal();$("#close").onclick=()=>$("#dlg").close();
+$("#q").oninput=$("#town").onchange=draw;draw();
+</script>
+</body>
+</html>
 
