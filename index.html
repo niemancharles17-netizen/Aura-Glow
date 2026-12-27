@@ -100,14 +100,6 @@ $("#sell").onclick=()=>$("#dlg").showModal();$("#close").onclick=()=>$("#dlg").c
 $("#reach").onclick=e=>chat(e.target,"Hello Aura Glow Ventures, I have an enquiry about furniture or interior décor.");
 $("#q").oninput=$("#town").onchange=draw;draw();
 if(db){$("#note").textContent="";db.from("ads").select("*").order("created_at",{ascending:false}).limit(60).then(({data,error})=>{if(error){$("#status").textContent="Could not load ads. Refresh the page.";return}mine=data;draw()})}
-#dlg{padding:0;border:0;border-radius:16px;box-shadow:0 20px 60px #0006}
-#f{gap:12px;padding:0 20px 20px}
-#f h3{margin:0 -20px 6px;padding:18px 20px;background:var(--green);color:#fff;border-bottom:4px solid var(--gold);font-size:1.3rem}
-#f input,#f select{width:100%;min-height:48px;border-radius:8px}
-#f :focus-visible{outline:3px solid var(--gold);outline-offset:1px}
-#f label{display:grid;gap:6px;font-weight:700}
-#f button{min-height:48px;border-radius:8px}
-#close{background:transparent}
 </script>
 </body>
 </html>
