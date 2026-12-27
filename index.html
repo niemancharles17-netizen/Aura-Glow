@@ -100,7 +100,7 @@ const shrink=file=>new Promise(done=>{if(!file)return done("");const i=new Image
 i.onload=()=>{const k=Math.min(1,600/i.width),c=el("canvas",{width:i.width*k,height:i.height*k});c.getContext("2d").drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(u);done(c.toDataURL("image/jpeg",.7))};
 i.onerror=()=>done("");i.src=u});
 f.onsubmit=async e=>{e.preventDefault();const d=Object.fromEntries(new FormData(f));d.img=await shrink(f.photo.files[0]);delete d.photo;d.price=Number(d.price);
-if(db){const{error}=await db.from("ads").insert(d);if(error){alert("Could not post your ad. Please try again.");return}
+if(db){const{error}=await db.from("ads").insert(d);if(error){alert(error.message);return}
 alert("Thank you. Your ad will appear after we approve it.")}
 else{mine.unshift(d);try{localStorage.setItem("ads",JSON.stringify(mine))}catch(x){}}
 f.reset();$("#dlg").close();cat="All";$("#q").value="";$("#town").value="All Ghana";draw()};
