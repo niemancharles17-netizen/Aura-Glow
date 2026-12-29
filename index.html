@@ -123,5 +123,6 @@ $("#reach").onclick=e=>chat(e.target,"Hello Aura Glow Ventures, I have an enquir
 $("#q").oninput=$("#town").onchange=draw;draw();
   if(db){$("#note").textContent="";db.from("ads").select("id,created_at,title,cat,town,price,img").order("created_at",{ascending:false}).limit(60).then(({data,error})=>{if(error){$("#status").textContent="Could not load ads. Refresh the page.";return}mine=data;draw()})}
 </script>
+  <script src="cart.js"></script>
 </body>
 </html>
