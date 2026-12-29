@@ -12,7 +12,16 @@
   const send = make("button", { type: "button", className: "gold", textContent: "Send order on WhatsApp" });
   const close = make("button", { type: "button", textContent: "Keep shopping" });
   send.style.margin = close.style.margin = "4px 4px 0 0";
-  box.append(make("h3", { textContent: "Your order" }), rows, total, send, close);
+  const who = make("input", { placeholder: "Your name" });
+  const town = make("select");
+  ["Choose your town", "Accra", "Kumasi", "Takoradi", "Tamale", "Cape Coast", "Other"].forEach(t => town.append(new Option(t)));
+  const area = make("input", { placeholder: "Area, street or landmark" });
+  const details = make("div");
+  details.style.cssText = "display:grid;gap:10px;margin-bottom:12px";
+  details.append(who, town, area);
+  const warn = make("p");
+  warn.setAttribute("role", "alert");
+  box.append(make("h3", { textContent: "Your order" }), rows, total, make("p", { textContent: "Delivery cost will be confirmed on WhatsApp." }), details, warn, send, close);
   document.body.append(open, box);
 
   const sum = () => cart.reduce((t, i) => t + i.price * i.qty, 0);
@@ -27,7 +36,7 @@
       return row;
     }));
     total.textContent = cart.length ? "Total: " + money(sum()) : "Your cart is empty.";
-    send.hidden = !cart.length;
+    send.hidden = details.hidden = !cart.length;
   }
 
   function addButtons() {
@@ -46,9 +55,18 @@
 
   open.onclick = () => box.showModal();
   close.onclick = () => box.close();
-  send.onclick = () => chat(send, "Hello Aura Glow Ventures, I want to order:\n" +
-    cart.map(i => i.qty + " x " + i.title + " at " + money(i.price)).join("\n") +
-    "\nTotal: " + money(sum()));
+  send.onclick = () => {
+    if (!who.value.trim() || town.selectedIndex === 0 || !area.value.trim()) {
+      warn.textContent = "Please enter your name, town and area.";
+      return;
+    }
+    warn.textContent = "";
+    chat(send, "Hello Aura Glow Ventures, I want to order:\n" +
+      cart.map(i => i.qty + " x " + i.title + " at " + money(i.price)).join("\n") +
+      "\nTotal: " + money(sum()) + " (before delivery)" +
+      "\nName: " + who.value.trim() +
+      "\nLocation: " + area.value.trim() + ", " + town.value);
+  };
 
   new MutationObserver(addButtons).observe(document.querySelector("#list"), { childList: true });
   document.querySelector("main").style.paddingBottom = "90px";
